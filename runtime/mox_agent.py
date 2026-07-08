@@ -95,11 +95,8 @@ def build_wake_message(agent_dir: Path) -> str:
     now = datetime.now(timezone.utc).astimezone()
     tasks = read_doc(agent_dir, "Tasks.md") or "(no Tasks.md yet)"
     msgs = gather_inbox(agent_dir)
-    inbox_txt = ""
-    for m in msgs:
-        inbox_txt += f"\n## inbox/{m.name}\n{m.read_text().strip()}\n"
-    if not inbox_txt:
-        inbox_txt = "\n(inbox empty)\n"
+    inbox_parts = [f"\n## inbox/{m.name}\n{m.read_text().strip()}\n" for m in msgs]
+    inbox_txt = "".join(inbox_parts) if inbox_parts else "\n(inbox empty)\n"
     return (
         f"It is {now:%Y-%m-%d %H:%M %Z}. This is a scheduled wake.\n\n"
         f"# Your Tasks.md\n{tasks}\n\n# Inbox{inbox_txt}\n"
