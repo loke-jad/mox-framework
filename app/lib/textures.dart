@@ -103,9 +103,11 @@ class _TexturePainter extends CustomPainter {
   void _halftone(Canvas canvas, Size size, MoxPalette p) {
     final paint = Paint()..color = p.accent.withValues(alpha: 0.07);
     const gap = 22.0;
+    final origin = Offset(size.width, 0);
+    final invWidth = 1.0 / size.width;
     for (var y = 0.0; y < size.height; y += gap) {
       for (var x = 0.0; x < size.width; x += gap) {
-        final d = (Offset(x, y) - Offset(size.width, 0)).distance / size.width;
+        final d = (Offset(x, y) - origin).distance * invWidth;
         final radius = (1.6 * (1 - d)).clamp(0.0, 1.8);
         if (radius > 0.1) canvas.drawCircle(Offset(x, y), radius, paint);
       }
