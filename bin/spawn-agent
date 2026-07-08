@@ -50,7 +50,19 @@ mkdir -p "$AGENT_DIR"/{inbox,outbox,journal,memory}
 # Render each template, substituting {{NAME}} / {{ROLE}} / {{DATE}}.
 DATE="$(date +%F)"
 render() {
-  sed -e "s/{{NAME}}/$NAME/g" -e "s/{{SLUG}}/$SLUG/g" -e "s|{{ROLE}}|$ROLE|g" -e "s/{{DATE}}/$DATE/g" "$1"
+  local E_NAME="${NAME//\\/\\\\}"
+  E_NAME="${E_NAME//\//\\/}"
+  E_NAME="${E_NAME//&/\\&}"
+
+  local E_SLUG="${SLUG//\\/\\\\}"
+  E_SLUG="${E_SLUG//\//\\/}"
+  E_SLUG="${E_SLUG//&/\\&}"
+
+  local E_ROLE="${ROLE//\\/\\\\}"
+  E_ROLE="${E_ROLE//|/\\|}"
+  E_ROLE="${E_ROLE//&/\\&}"
+
+  sed -e "s/{{NAME}}/$E_NAME/g" -e "s/{{SLUG}}/$E_SLUG/g" -e "s|{{ROLE}}|$E_ROLE|g" -e "s/{{DATE}}/$DATE/g" "$1"
 }
 for tpl in "$TEMPLATES"/*.md; do
   base="$(basename "$tpl")"
