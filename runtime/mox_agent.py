@@ -24,6 +24,7 @@ Config (env, or a .env next to the agent dir / repo root):
 """
 import argparse
 import json
+import re
 import os
 import sys
 import time
@@ -181,7 +182,7 @@ def apply_actions(agent_dir: Path, actions: list[dict]) -> list[str]:
                 log.append("completed task" if hit else "task not found")
         elif t == "message":
             to = a.get("to", "").strip()
-            if to:
+            if to and re.match(r"^[a-zA-Z0-9_-]+$", to):
                 # Deliver to a sibling's inbox if it shares this agents/ root.
                 peer_inbox = agent_dir.parent / to / "inbox"
                 peer_inbox.mkdir(parents=True, exist_ok=True)
@@ -190,6 +191,8 @@ def apply_actions(agent_dir: Path, actions: list[dict]) -> list[str]:
                     f"From: {agent_dir.name}\n\n{a.get('text','').strip()}\n"
                 )
                 log.append(f"messaged {to}")
+            elif to:
+                log.append(f"failed to message {to}: invalid agent name")
     return log
 
 
