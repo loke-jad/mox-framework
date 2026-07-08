@@ -13,17 +13,21 @@ abstract class MoxService {
   Future<String> issueToken({required int seed, required String name});
 
   /// Forward the accepted charter to us + auto-host it. Returns the public URL.
-  Future<String> forwardAndHostCharter({required String token, required String charter});
+  Future<String> forwardAndHostCharter({
+    required String token,
+    required String charter,
+  });
 }
 
 /// Local, deterministic implementation — no network required.
 class LocalMoxService implements MoxService {
-  static const _alphabet = '0123456789ABCDEFGHJKMNPQRSTVWXYZ'; // Crockford base32
+  static const _alphabet =
+      '0123456789ABCDEFGHJKMNPQRSTVWXYZ'; // Crockford base32
 
   @override
   Future<String> issueToken({required int seed, required String name}) async {
     await Future.delayed(const Duration(milliseconds: 700));
-    final r = Random(seed ^ name.hashCode);
+    final r = Random.secure();
     String chunk(int n) =>
         List.generate(n, (_) => _alphabet[r.nextInt(_alphabet.length)]).join();
     // Human-shaped + scannable: MOX·XXXX·XXXX·XXXX
@@ -31,7 +35,10 @@ class LocalMoxService implements MoxService {
   }
 
   @override
-  Future<String> forwardAndHostCharter({required String token, required String charter}) async {
+  Future<String> forwardAndHostCharter({
+    required String token,
+    required String charter,
+  }) async {
     await Future.delayed(const Duration(milliseconds: 900));
     // Real impl would POST {token, charter} to the backend; here we return the
     // deterministic public URL the backend would host it at.
